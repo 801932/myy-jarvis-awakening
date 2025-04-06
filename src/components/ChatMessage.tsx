@@ -1,7 +1,6 @@
 
 import React from 'react';
-
-export type MessageType = 'user' | 'jarvis';
+import { MessageType } from '@/types/chat';
 
 interface ChatMessageProps {
   type: MessageType;
