@@ -1,8 +1,8 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Send } from 'lucide-react';
 import ChatMessage, { MessageType } from './ChatMessage';
 import VoiceRecognition from './VoiceRecognition';
+import { toast } from '@/components/ui/sonner';
 
 interface Message {
   type: MessageType;
@@ -31,9 +31,33 @@ const ChatInterface: React.FC = () => {
     scrollToBottom();
   }, [messages]);
 
+  const handleExecuteCommand = (command: string) => {
+    // Check for YouTube command
+    if (command.toLowerCase().includes('open youtube') || 
+        command.toLowerCase().includes('open the youtube')) {
+      window.open('https://www.youtube.com', '_blank');
+      return "Opening YouTube for you, sir.";
+    }
+    return null;
+  };
+
   const generateJarvisResponse = async (userInput: string) => {
     setIsProcessing(true);
     
+    // Check if the input is a command that can be executed
+    const commandResponse = handleExecuteCommand(userInput);
+    if (commandResponse) {
+      setMessages(prev => [...prev, {
+        type: 'jarvis',
+        content: commandResponse,
+        timestamp: new Date()
+      }]);
+      
+      setIsProcessing(false);
+      return;
+    }
+    
+    // If not a command, process as a regular conversation
     // Simulate thinking time
     await new Promise(resolve => setTimeout(resolve, 1500));
     
@@ -98,6 +122,14 @@ const ChatInterface: React.FC = () => {
     };
     
     setMessages(prev => [...prev, userMessage]);
+    
+    // Display toast notification when voice command is recognized
+    toast.info("Voice command recognized", {
+      description: text,
+      position: "top-right",
+      duration: 3000,
+    });
+    
     await generateJarvisResponse(text);
   };
 
