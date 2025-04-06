@@ -7,6 +7,12 @@ interface VoiceRecognitionProps {
   onListening: (isListening: boolean) => void;
 }
 
+// Add TypeScript declarations for the Web Speech API
+interface Window {
+  SpeechRecognition: any;
+  webkitSpeechRecognition: any;
+}
+
 const VoiceRecognition: React.FC<VoiceRecognitionProps> = ({ onResult, onListening }) => {
   const [isListening, setIsListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -14,7 +20,7 @@ const VoiceRecognition: React.FC<VoiceRecognitionProps> = ({ onResult, onListeni
 
   useEffect(() => {
     // Check if browser supports SpeechRecognition
-    const SpeechRecognition = window.SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     
     if (!SpeechRecognition) {
       setError("Your browser doesn't support speech recognition. Try using Chrome.");
