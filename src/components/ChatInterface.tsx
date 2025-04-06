@@ -32,12 +32,46 @@ const ChatInterface: React.FC = () => {
   }, [messages]);
 
   const handleExecuteCommand = (command: string) => {
-    // Check for YouTube command
-    if (command.toLowerCase().includes('open youtube') || 
-        command.toLowerCase().includes('open the youtube')) {
+    const commandLower = command.toLowerCase();
+    
+    // Website opening commands
+    if (commandLower.includes('open youtube') || commandLower.includes('open the youtube')) {
       window.open('https://www.youtube.com', '_blank');
       return "Opening YouTube for you, sir.";
+    } else if (commandLower.includes('open google') || commandLower.includes('open the google')) {
+      window.open('https://www.google.com', '_blank');
+      return "Opening Google search for you, sir.";
+    } else if (commandLower.includes('open gmail') || commandLower.includes('open the gmail')) {
+      window.open('https://mail.google.com', '_blank');
+      return "Opening Gmail for you, sir.";
+    } else if (commandLower.includes('open github') || commandLower.includes('open the github')) {
+      window.open('https://github.com', '_blank');
+      return "Opening GitHub for you, sir.";
+    } else if (commandLower.includes('open facebook') || commandLower.includes('open the facebook')) {
+      window.open('https://www.facebook.com', '_blank');
+      return "Opening Facebook for you, sir.";
+    } else if (commandLower.includes('open twitter') || commandLower.includes('open the twitter')) {
+      window.open('https://twitter.com', '_blank');
+      return "Opening Twitter for you, sir.";
+    } else if (commandLower.includes('open netflix') || commandLower.includes('open the netflix')) {
+      window.open('https://www.netflix.com', '_blank');
+      return "Opening Netflix for you, sir.";
+    } else if (commandLower.includes('open amazon') || commandLower.includes('open the amazon')) {
+      window.open('https://www.amazon.com', '_blank');
+      return "Opening Amazon for you, sir.";
     }
+    
+    // System commands
+    if (commandLower.includes('what time') || commandLower.includes('current time')) {
+      const now = new Date();
+      return `The current time is ${now.toLocaleTimeString()}, sir.`;
+    } else if (commandLower.includes('what date') || commandLower.includes('current date')) {
+      const now = new Date();
+      return `Today is ${now.toLocaleDateString()}, sir.`;
+    } else if (commandLower.includes('who are you') || commandLower.includes('introduce yourself')) {
+      return "I am JARVIS, Just A Rather Very Intelligent System. I am an AI assistant designed to help you with various tasks and provide information.";
+    }
+    
     return null;
   };
 
