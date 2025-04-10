@@ -1,10 +1,17 @@
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 import { getCommandHandler } from '@/utils/commandHandler';
 
 export const useVoiceAssistant = () => {
   const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const synthRef = useRef<SpeechSynthesis | null>(null);
+  
+  // Initialize speech synthesis
+  if (typeof window !== 'undefined' && !synthRef.current) {
+    synthRef.current = window.speechSynthesis;
+  }
   
   const startListening = useCallback(() => {
     setIsListening(true);
@@ -12,6 +19,27 @@ export const useVoiceAssistant = () => {
   
   const stopListening = useCallback(() => {
     setIsListening(false);
+  }, []);
+  
+  const speak = useCallback((text: string) => {
+    if (!synthRef.current) {
+      toast.error("Speech synthesis is not supported in your browser.");
+      return;
+    }
+    
+    // Stop any current speaking
+    synthRef.current.cancel();
+    
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+    
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    
+    synthRef.current.speak(utterance);
   }, []);
   
   const processSpeechInput = useCallback((callback: (transcript: string) => void) => {
@@ -52,13 +80,16 @@ export const useVoiceAssistant = () => {
     const commandHandler = getCommandHandler();
     const response = commandHandler.processCommand(text);
     callback(response);
-  }, []);
+    speak(response);
+  }, [speak]);
   
   return {
     isListening,
+    isSpeaking,
     startListening,
     stopListening,
     processSpeechInput,
-    processTextInput
+    processTextInput,
+    speak
   };
 };

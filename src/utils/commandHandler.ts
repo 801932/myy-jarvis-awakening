@@ -1,5 +1,5 @@
 
-import { Command } from '@/types/assistant';
+import { Command, Reminder } from '@/types/assistant';
 
 class CommandHandler {
   private commands: Command[] = [];
@@ -74,7 +74,7 @@ class CommandHandler {
         description: 'Explains who JARVIS is',
         keywords: ['who are you', 'what are you', 'your name', 'jarvis', 'about you'],
         execute: () => {
-          return "I am JARVIS, a voice-activated assistant designed to help you with various tasks. I can tell you the time, date, open websites, and more. What can I help you with today?";
+          return "I am JARVIS, a voice-activated assistant designed to help you with various tasks. I can tell you the time, date, open websites, set reminders, and more. What can I help you with today?";
         }
       },
       {
@@ -82,7 +82,7 @@ class CommandHandler {
         description: 'Provides help information',
         keywords: ['help', 'commands', 'what can you do', 'assist', 'features', 'capabilities'],
         execute: () => {
-          return "I can help you with the following: 1) Tell you the time and date, 2) Navigate to websites like Google, Gmail, GitHub, etc., 3) Answer basic questions about myself. Try asking me something!";
+          return "I can help you with the following: 1) Tell you the time and date, 2) Navigate to websites like Google, Gmail, GitHub, etc., 3) Set reminders with 'remind me to...', 4) List your reminders with 'show my reminders', 5) Answer basic questions about myself. Try asking me something!";
         }
       },
       {
@@ -97,6 +97,67 @@ class CommandHandler {
             'No problem at all.'
           ];
           return responses[Math.floor(Math.random() * responses.length)];
+        }
+      },
+      {
+        name: 'reminder',
+        description: 'Sets a reminder',
+        keywords: ['remind me', 'set a reminder', 'reminder'],
+        execute: (params) => {
+          if (!params) return "What would you like me to remind you about?";
+          
+          // Clean up the reminder text
+          let reminderText = params;
+          if (reminderText.toLowerCase().startsWith('to ')) {
+            reminderText = reminderText.substring(3);
+          }
+          
+          // Create and save reminder
+          const reminder: Reminder = {
+            id: Date.now().toString(),
+            text: reminderText,
+            timestamp: Date.now(),
+            completed: false
+          };
+          
+          // Get existing reminders
+          const existingReminders = JSON.parse(localStorage.getItem('jarvis_reminders') || '[]');
+          existingReminders.push(reminder);
+          
+          // Save updated list
+          localStorage.setItem('jarvis_reminders', JSON.stringify(existingReminders));
+          
+          return `I've set a reminder for you to ${reminderText}.`;
+        }
+      },
+      {
+        name: 'show_reminders',
+        description: 'Shows all reminders',
+        keywords: ['show reminders', 'list reminders', 'my reminders', 'show my reminders'],
+        execute: () => {
+          const reminders = JSON.parse(localStorage.getItem('jarvis_reminders') || '[]') as Reminder[];
+          
+          if (reminders.length === 0) {
+            return "You don't have any reminders set.";
+          }
+          
+          const activeReminders = reminders.filter(r => !r.completed);
+          
+          if (activeReminders.length === 0) {
+            return "You don't have any active reminders.";
+          }
+          
+          const reminderTexts = activeReminders.map(r => r.text);
+          return `Here are your reminders: ${reminderTexts.join(', ')}`;
+        }
+      },
+      {
+        name: 'clear_reminders',
+        description: 'Clears all reminders',
+        keywords: ['clear reminders', 'delete reminders', 'remove reminders'],
+        execute: () => {
+          localStorage.setItem('jarvis_reminders', JSON.stringify([]));
+          return "I've cleared all your reminders.";
         }
       }
     ];

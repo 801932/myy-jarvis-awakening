@@ -11,3 +11,10 @@ export interface Command {
   keywords: string[];
   execute: (params?: string) => string;
 }
+
+export interface Reminder {
+  id: string;
+  text: string;
+  timestamp: number;
+  completed: boolean;
+}
