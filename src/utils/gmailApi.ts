@@ -1,7 +1,13 @@
-import { EmailConfig } from '@/types/assistant';
 
-// This is a placeholder API key - typically you would use environment variables
-// For a production app, these credentials should be securely stored on a backend
+import { EmailConfig } from '@/types/assistant';
+import { toast } from 'sonner';
+
+// These are placeholder values that need to be replaced with your actual Google API credentials
+// To get these credentials:
+// 1. Go to https://console.cloud.google.com/ and create a new project
+// 2. Enable the Gmail API for your project
+// 3. Create OAuth 2.0 credentials (Client ID and API Key)
+// 4. Add the authorized JavaScript origins and redirect URIs for your app
 const CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID'; 
 const API_KEY = 'YOUR_GOOGLE_API_KEY';
 
@@ -18,6 +24,9 @@ let gisInited = false;
  */
 export const initializeGmail = async (): Promise<boolean> => {
   try {
+    // Show notification to user
+    toast.info("Connecting to Gmail API...");
+    
     // Load the Google API client library
     await new Promise<void>((resolve) => {
       const script = document.createElement('script');
@@ -58,9 +67,11 @@ export const initializeGmail = async (): Promise<boolean> => {
     });
     
     gisInited = true;
+    toast.success("Gmail API connected successfully!");
     return true;
   } catch (error) {
     console.error('Error initializing Gmail:', error);
+    toast.error("Failed to connect to Gmail API. Please check your credentials.");
     return false;
   }
 };
@@ -76,6 +87,12 @@ export const isGmailInitialized = (): boolean => {
  * Send email using Gmail API
  */
 export const sendEmail = async (config: EmailConfig): Promise<string> => {
+  // First check if credentials are set
+  if (CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID' || API_KEY === 'YOUR_GOOGLE_API_KEY') {
+    toast.error("Please set your Google API credentials in gmailApi.ts");
+    return "Email not sent. Please set your Google API credentials first.";
+  }
+
   if (!isGmailInitialized()) {
     try {
       const initialized = await initializeGmail();
@@ -92,11 +109,14 @@ export const sendEmail = async (config: EmailConfig): Promise<string> => {
   return new Promise((resolve) => {
     tokenClient.callback = async (response) => {
       if (response.error) {
+        toast.error(`Authentication error: ${response.error}`);
         resolve(`Error: ${response.error}`);
         return;
       }
 
       try {
+        toast.loading(`Sending email to ${config.to}...`);
+        
         // Create email content
         const email = createEmail(config);
         
@@ -109,12 +129,15 @@ export const sendEmail = async (config: EmailConfig): Promise<string> => {
         });
 
         if (result.status === 200) {
+          toast.success(`Email sent to ${config.to}`);
           resolve(`Email to ${config.to} sent successfully.`);
         } else {
+          toast.error(`Failed to send email. Status: ${result.status}`);
           resolve(`Failed to send email. Status: ${result.status}`);
         }
       } catch (error) {
         console.error('Error sending email:', error);
+        toast.error("An error occurred while sending the email.");
         resolve("An error occurred while sending the email.");
       }
     };

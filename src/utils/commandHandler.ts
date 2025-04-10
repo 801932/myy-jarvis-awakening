@@ -1,6 +1,7 @@
 import { Command, Reminder, EmailConfig } from '@/types/assistant';
 import { fetchWeather } from './weatherApi';
 import { sendEmail, initializeGmail, isGmailInitialized } from './gmailApi';
+import { toast } from 'sonner';
 
 class CommandHandler {
   private commands: Command[] = [];
@@ -208,15 +209,20 @@ class CommandHandler {
           if (!to) return "Please specify who you want to email.";
           if (!body) return "Please specify the message you want to send.";
           
+          // Give user feedback
+          toast.info(`Preparing to send email to ${to}...`);
+          
           // Initialize Gmail API if not already initialized
           if (!isGmailInitialized()) {
             try {
               const initialized = await initializeGmail();
               if (!initialized) {
+                toast.error("Failed to connect to Gmail");
                 return "I couldn't connect to Gmail. Please try again later.";
               }
             } catch (error) {
               console.error('Error initializing Gmail:', error);
+              toast.error("Gmail connection error");
               return "I encountered an error connecting to Gmail. Please try again later.";
             }
           }
@@ -233,6 +239,7 @@ class CommandHandler {
             return await sendEmail(emailConfig);
           } catch (error) {
             console.error('Error sending email:', error);
+            toast.error("Email sending failed");
             return "I encountered an error sending your email. Please try again later.";
           }
         }
