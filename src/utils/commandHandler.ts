@@ -1,5 +1,5 @@
-
 import { Command, Reminder } from '@/types/assistant';
+import { fetchWeather } from './weatherApi';
 
 class CommandHandler {
   private commands: Command[] = [];
@@ -159,18 +159,47 @@ class CommandHandler {
           localStorage.setItem('jarvis_reminders', JSON.stringify([]));
           return "I've cleared all your reminders.";
         }
+      },
+      {
+        name: 'weather',
+        description: 'Gets the weather for a location',
+        keywords: ['weather', 'forecast', 'temperature', 'how hot', 'how cold', 'how warm'],
+        execute: async (params) => {
+          const location = params?.trim() || "New York";
+          const loadingMessage = `Checking the weather in ${location}...`;
+          
+          try {
+            const weather = await fetchWeather(location);
+            
+            if (!weather) {
+              return `Sorry, I couldn't get the weather for ${location}.`;
+            }
+            
+            return `The weather in ${weather.city}, ${weather.country} is ${weather.temperature}°C with ${weather.description}. 
+            The humidity is ${weather.humidity}% and wind speed is ${weather.windSpeed} m/s.`;
+          } catch (error) {
+            console.error("Weather command error:", error);
+            return `Sorry, I encountered an error checking the weather for ${location}.`;
+          }
+        }
       }
     ];
   }
   
-  processCommand(text: string): string {
+  async processCommand(text: string): Promise<string> {
     const lowercaseText = text.toLowerCase();
     
     for (const command of this.commands) {
       for (const keyword of command.keywords) {
         if (lowercaseText.includes(keyword)) {
           const params = lowercaseText.replace(keyword, '').trim();
-          return command.execute(params);
+          try {
+            const result = await command.execute(params);
+            return result;
+          } catch (error) {
+            console.error(`Error executing command ${command.name}:`, error);
+            return `I encountered an error processing your request. Please try again.`;
+          }
         }
       }
     }

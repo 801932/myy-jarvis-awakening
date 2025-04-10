@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { toast } from "sonner";
-import { Brain, Mic, MicOff, Send, Volume2, VolumeX } from 'lucide-react';
+import { Brain, Mic, MicOff, Send, Volume2, VolumeX, Loader2 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -26,6 +26,7 @@ const Index = () => {
   const { 
     isListening, 
     isSpeaking,
+    isProcessing,
     startListening, 
     processSpeechInput,
     processTextInput,
@@ -57,6 +58,7 @@ const Index = () => {
 
   const handleSendMessage = () => {
     if (input.trim() === '') return;
+    if (isProcessing) return;
     
     // Add user message
     const userMessage: Message = {
@@ -93,6 +95,8 @@ const Index = () => {
   };
 
   const handleVoiceInput = () => {
+    if (isProcessing) return;
+    
     toast("Listening...");
     startListening();
     
@@ -151,6 +155,11 @@ const Index = () => {
                 Speaking...
               </Badge>
             )}
+            {isProcessing && (
+              <Badge variant="outline" className="animate-pulse bg-yellow-500/10 text-yellow-500 border-yellow-500/20">
+                Processing...
+              </Badge>
+            )}
           </div>
         </CardHeader>
         
@@ -192,6 +201,7 @@ const Index = () => {
               variant="outline" 
               size="icon" 
               onClick={handleVoiceInput}
+              disabled={isProcessing}
               className={isListening ? "border-red-500 text-red-500" : ""}
             >
               {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -210,9 +220,19 @@ const Index = () => {
               onKeyDown={handleKeyPress}
               placeholder="Type a message..."
               className="flex-1"
+              disabled={isProcessing}
             />
-            <Button variant="default" size="icon" onClick={handleSendMessage}>
-              <Send className="h-4 w-4" />
+            <Button 
+              variant="default" 
+              size="icon" 
+              onClick={handleSendMessage}
+              disabled={isProcessing}
+            >
+              {isProcessing ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
             </Button>
           </div>
         </CardFooter>

@@ -6,6 +6,7 @@ import { getCommandHandler } from '@/utils/commandHandler';
 export const useVoiceAssistant = () => {
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const synthRef = useRef<SpeechSynthesis | null>(null);
   
   // Initialize speech synthesis
@@ -76,16 +77,27 @@ export const useVoiceAssistant = () => {
     
   }, [stopListening]);
   
-  const processTextInput = useCallback((text: string, callback: (response: string) => void) => {
-    const commandHandler = getCommandHandler();
-    const response = commandHandler.processCommand(text);
-    callback(response);
-    speak(response);
+  const processTextInput = useCallback(async (text: string, callback: (response: string) => void) => {
+    setIsProcessing(true);
+    try {
+      const commandHandler = getCommandHandler();
+      const response = await commandHandler.processCommand(text);
+      callback(response);
+      speak(response);
+    } catch (error) {
+      console.error("Error processing command:", error);
+      const errorMessage = "I'm sorry, I encountered an error processing your request.";
+      callback(errorMessage);
+      speak(errorMessage);
+    } finally {
+      setIsProcessing(false);
+    }
   }, [speak]);
   
   return {
     isListening,
     isSpeaking,
+    isProcessing,
     startListening,
     stopListening,
     processSpeechInput,

@@ -9,7 +9,7 @@ export interface Command {
   name: string;
   description: string;
   keywords: string[];
-  execute: (params?: string) => string;
+  execute: (params?: string) => string | Promise<string>;
 }
 
 export interface Reminder {
