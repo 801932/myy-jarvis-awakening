@@ -1,4 +1,3 @@
-
 import { EmailConfig } from '@/types/assistant';
 
 // This is a placeholder API key - typically you would use environment variables
@@ -52,7 +51,7 @@ export const initializeGmail = async (): Promise<boolean> => {
     });
 
     // Initialize token client
-    tokenClient = google.accounts.oauth2.initTokenClient({
+    tokenClient = window.google.accounts.oauth2.initTokenClient({
       client_id: CLIENT_ID,
       scope: SCOPES,
       callback: '', // Will be set during sendEmail
@@ -148,4 +147,3 @@ function createEmail(config: EmailConfig): string {
     .replace(/\//g, '_')
     .replace(/=+$/, '');
 }
-
