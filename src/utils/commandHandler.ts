@@ -1,5 +1,6 @@
-import { Command, Reminder } from '@/types/assistant';
+import { Command, Reminder, EmailConfig } from '@/types/assistant';
 import { fetchWeather } from './weatherApi';
+import { sendEmail, initializeGmail, isGmailInitialized } from './gmailApi';
 
 class CommandHandler {
   private commands: Command[] = [];
@@ -82,7 +83,7 @@ class CommandHandler {
         description: 'Provides help information',
         keywords: ['help', 'commands', 'what can you do', 'assist', 'features', 'capabilities'],
         execute: () => {
-          return "I can help you with the following: 1) Tell you the time and date, 2) Navigate to websites like Google, Gmail, GitHub, etc., 3) Set reminders with 'remind me to...', 4) List your reminders with 'show my reminders', 5) Answer basic questions about myself. Try asking me something!";
+          return "I can help you with the following: 1) Tell you the time and date, 2) Navigate to websites like Google, Gmail, GitHub, etc., 3) Set reminders with 'remind me to...', 4) List your reminders with 'show my reminders', 5) Get weather information for a location with 'weather in [location]', 6) Send emails with 'email [recipient]: [message]', 7) Answer basic questions about myself. Try asking me something!";
         }
       },
       {
@@ -180,6 +181,59 @@ class CommandHandler {
           } catch (error) {
             console.error("Weather command error:", error);
             return `Sorry, I encountered an error checking the weather for ${location}.`;
+          }
+        }
+      },
+      {
+        name: 'email',
+        description: 'Send emails using Gmail',
+        keywords: ['email', 'send email', 'send an email', 'mail', 'gmail'],
+        execute: async (params) => {
+          if (!params) return "Who would you like to email and what message should I send?";
+          
+          let to = '';
+          let body = '';
+          
+          // Parse email command
+          // Format: "email [recipient]: [message]"
+          if (params.includes(':')) {
+            const [recipient, ...messageParts] = params.split(':');
+            to = recipient.trim();
+            body = messageParts.join(':').trim();
+          } else {
+            return "Please specify the recipient and message in the format: 'email [recipient]: [message]'";
+          }
+          
+          // Check for valid recipient and message
+          if (!to) return "Please specify who you want to email.";
+          if (!body) return "Please specify the message you want to send.";
+          
+          // Initialize Gmail API if not already initialized
+          if (!isGmailInitialized()) {
+            try {
+              const initialized = await initializeGmail();
+              if (!initialized) {
+                return "I couldn't connect to Gmail. Please try again later.";
+              }
+            } catch (error) {
+              console.error('Error initializing Gmail:', error);
+              return "I encountered an error connecting to Gmail. Please try again later.";
+            }
+          }
+          
+          // Create email config
+          const emailConfig: EmailConfig = {
+            to,
+            subject: "Message from JARVIS",
+            body
+          };
+          
+          try {
+            // Send the email
+            return await sendEmail(emailConfig);
+          } catch (error) {
+            console.error('Error sending email:', error);
+            return "I encountered an error sending your email. Please try again later.";
           }
         }
       }

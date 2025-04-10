@@ -18,3 +18,10 @@ export interface Reminder {
   timestamp: number;
   completed: boolean;
 }
+
+export interface EmailConfig {
+  to: string;
+  subject: string;
+  body: string;
+}
+
